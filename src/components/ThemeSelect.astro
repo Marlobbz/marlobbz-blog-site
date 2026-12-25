@@ -1,0 +1,109 @@
+---
+/**
+ * Overrides Starlight's ThemeSelect.
+ *
+ * Two options only: dark (default) and light. No "auto" option, and the
+ * system color scheme is never read. Storage key: marlobbz-blog-theme.
+ *
+ * Keep the key and logic in sync with ThemeProvider.astro.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import Select from '@astrojs/starlight/components/Select.astro';
+---
+
+<marlobbz-theme-select>
+	<Select
+		label={Astro.locals.t('themeSelect.accessibleLabel')}
+		options={[
+			{ label: Astro.locals.t('themeSelect.dark'), selected: true, value: 'dark' },
+			{ label: Astro.locals.t('themeSelect.light'), selected: false, value: 'light' },
+		]}
+		width="6.25em"
+	>
+		<Fragment slot="icon">
+			<Icon name="moon" class="mb-theme-icon-dark" />
+			<Icon name="sun" class="mb-theme-icon-light" />
+		</Fragment>
+	</Select>
+</marlobbz-theme-select>
+
+{/* Inlined so the select shows the stored value before the module script runs. */}
+<script
+	is:inline
+	set:html={`(() => {
+		let theme = 'dark';
+		try { if (localStorage.getItem('marlobbz-blog-theme') === 'light') theme = 'light'; } catch {}
+		document.querySelectorAll('marlobbz-theme-select select').forEach((s) => { s.value = theme; });
+	})();`}
+></script>
+
+<style>
+	@layer starlight.components {
+		marlobbz-theme-select:has([value='dark']:not(:checked)) :global(.mb-theme-icon-dark),
+		marlobbz-theme-select:has([value='light']:not(:checked)) :global(.mb-theme-icon-light) {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	type Theme = 'dark' | 'light';
+
+	const storageKey = 'marlobbz-blog-theme';
+
+	/** Anything other than an explicit 'light' is treated as dark. */
+	const parseTheme = (value: unknown): Theme => (value === 'light' ? 'light' : 'dark');
+
+	function loadTheme(): Theme {
+		try {
+			return parseTheme(localStorage.getItem(storageKey));
+		} catch {
+			return 'dark';
+		}
+	}
+
+	function storeTheme(theme: Theme): void {
+		try {
+			localStorage.setItem(storageKey, theme);
+		} catch {
+			// Storage unavailable (private mode, disabled): the choice lasts for this page only.
+		}
+	}
+
+	function applyTheme(theme: Theme): void {
+		document
+			.querySelectorAll<HTMLSelectElement>('marlobbz-theme-select select')
+			.forEach((select) => {
+				select.value = theme;
+			});
+		document.documentElement.dataset.theme = theme;
+	}
+
+	class MarlobbzThemeSelect extends HTMLElement {
+		constructor() {
+			super();
+			applyTheme(loadTheme());
+			this.querySelector('select')?.addEventListener('change', (event) => {
+				if (event.currentTarget instanceof HTMLSelectElement) {
+					const theme = parseTheme(event.currentTarget.value);
+					storeTheme(theme);
+					applyTheme(theme);
+				}
+			});
+		}
+	}
+
+	if (!customElements.get('marlobbz-theme-select')) {
+		customElements.define('marlobbz-theme-select', MarlobbzThemeSelect);
+	}
+
+	// Keep other open tabs in sync. `key === null` means localStorage.clear() ran elsewhere.
+	window.addEventListener('storage', (event) => {
+		if (event.key === storageKey || event.key === null) applyTheme(parseTheme(event.newValue));
+	});
+
+	// Pages restored from the back/forward cache do not re-run scripts; resync with storage.
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) applyTheme(loadTheme());
+	});
+</script>

@@ -1,3 +1,29 @@
+/*
+ * Native UI (scrollbars, form controls) follows the active theme.
+ * The theme itself is set on <html data-theme> by src/components/ThemeProvider.astro:
+ * dark by default, light only when the visitor chooses it.
+ */
 :root {
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/*
+ * Pages without a sidebar (splash pages: home, /welcome/, 404) have no mobile
+ * menu, and Starlight hides the header's right group below 50rem. Show the
+ * theme switcher there so narrow screens can still change theme.
+ * Depends on Starlight 0.43.x header markup (.right-group, .social-icons);
+ * recheck after upgrading Starlight.
+ */
+@media (max-width: 49.99rem) {
+  :root:not([data-has-sidebar]) .header .right-group {
+    display: flex;
+  }
+
+  :root:not([data-has-sidebar]) .header .right-group .social-icons {
+    display: none;
+  }
 }

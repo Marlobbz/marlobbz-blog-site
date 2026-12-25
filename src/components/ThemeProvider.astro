@@ -1,0 +1,23 @@
+---
+/**
+ * Overrides Starlight's ThemeProvider.
+ *
+ * Project decision: the site is always dark on first visit. The system color
+ * scheme is never read. A visitor's explicit choice is stored under a
+ * project-specific key so other Starlight sites on marlobbz.github.io do not
+ * share it.
+ *
+ * Keep the key and logic in sync with ThemeSelect.astro.
+ */
+---
+
+{/* Inlined so the theme is set before first paint (no FOUC). */}
+<script is:inline>
+	(() => {
+		let theme = 'dark';
+		try {
+			if (localStorage.getItem('marlobbz-blog-theme') === 'light') theme = 'light';
+		} catch {}
+		document.documentElement.dataset.theme = theme;
+	})();
+</script>

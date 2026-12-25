@@ -4,11 +4,23 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
+  site: 'https://marlobbz.github.io',
+  base: '/marlobbz-blog-site',
+  trailingSlash: 'always',
+  output: 'static',
+  build: { format: 'directory' },
+  prerenderConflictBehavior: 'error',
   integrations: [
     starlight({
       title: "Marlobbz's Blog",
+      head: [{ tag: "meta", attrs: { name: "twitter:card", content: "summary" } }],
 
+      locales: { root: { label: '简体中文', lang: 'zh-CN' } },
       customCss: ['./src/styles/custom.css'],
+      components: {
+        ThemeProvider: './src/components/ThemeProvider.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
+      },
 
       social: [
         {
@@ -34,7 +46,7 @@ export default defineConfig({
         {
           label: '随笔记录',
           items: [
-            { autogenerate: { directory: 'essays' } },
+            { autogenerate: { directory: 'essay' } },
           ],
         },
       ],
