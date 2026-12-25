@@ -1,40 +1,53 @@
+
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: Marlobbz's Blog
+description: A personal space for learning, thinking, and recording.
+template: splash
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  tagline: 记录学习，探索技术，分享思考。这里是我的个人知识与生活记录空间。
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: 浏览学习笔记
+      link: /notes/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
+    - text: 关于本站
+      link: /about/
       icon: external
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Next steps
+## Welcome
 
-<CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
-	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
-	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
-	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
-	</Card>
+欢迎来到我的个人博客。
+
+这里主要记录学习过程中的知识整理、技术实践，以及日常生活中的一些思考。
+
+希望把零散的知识沉淀下来，也记录自己不断探索和成长的过程。
+
+## 内容分类
+
+<CardGrid>
+  <Card title="学习笔记" icon="open-book" href="/notes/">
+    记录计算机基础、编程知识和专业课程的学习内容。
+  </Card>
+  <Card title="技术探索" icon="puzzle" href="/notes/technology/">
+    记录开发实践、工具使用、技术研究与实验过程。
+  </Card>
+  <Card title="随笔记录" icon="pen-line" href="/essays/">
+    一些日常思考、生活记录和阶段性总结。
+  </Card>
+  <Card title="关于我" icon="user" href="/about/">
+    了解本站，以及这个博客背后的作者。
+  </Card>
 </CardGrid>
+
+## Recently Updated
+
+这里会逐渐收录近期值得记录的内容。
+
+目前博客还在建设中，新的文章会陆续发布。
+
+---
+
+<small>Keep learning. Keep exploring. Keep recording.</small>
