@@ -1,0 +1,19 @@
+---
+/** A titled block: h2 + one-line subtitle, then content. */
+interface Props {
+	id: string;
+	title: string;
+	subtitle?: string;
+}
+
+const { id, title, subtitle } = Astro.props;
+const headingId = `c-block-${id}`;
+---
+
+<section class="c-block" aria-labelledby={headingId}>
+	<header class="c-block-head">
+		<h2 id={headingId} class="c-block-title">{title}</h2>
+		{subtitle && <p class="c-block-sub">{subtitle}</p>}
+	</header>
+	<slot />
+</section>

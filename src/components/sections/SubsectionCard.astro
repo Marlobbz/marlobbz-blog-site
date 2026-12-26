@@ -1,0 +1,24 @@
+---
+/** A child section, with a small planet in its own hue. */
+import type { CardSection } from './types';
+
+interface Props {
+	section: CardSection;
+}
+
+const { section } = Astro.props;
+---
+
+<article class="c-card c-sub" style={`--hue:${section.hue}`}>
+	<span class="c-sub-planet" aria-hidden="true"></span>
+	<div class="c-sub-body">
+		<h3 class="c-card-title">
+			<a class="c-card-link" href={section.href}>{section.title}</a>
+		</h3>
+		{section.description && <p class="c-card-desc">{section.description}</p>}
+		<p class="c-meta">{section.count > 0 ? `${section.count} 篇文章` : '即将更新'}</p>
+	</div>
+	<svg class="c-sub-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<path d="M9 6l6 6-6 6" />
+	</svg>
+</article>

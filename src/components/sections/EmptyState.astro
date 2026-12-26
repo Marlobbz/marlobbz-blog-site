@@ -1,0 +1,21 @@
+---
+/** Honest empty state: no fake cards. */
+interface Props {
+	title: string;
+	description?: string;
+	link?: { label: string; href: string };
+}
+
+const { title, description, link } = Astro.props;
+---
+
+<div class="c-empty">
+	<svg class="c-empty-orbit" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+		<circle cx="32" cy="32" r="22" />
+		<circle class="c-empty-dot" cx="54" cy="32" r="3" />
+		<circle class="c-empty-core" cx="32" cy="32" r="6" />
+	</svg>
+	<p class="c-empty-title">{title}</p>
+	{description && <p class="c-empty-desc">{description}</p>}
+	{link && <a class="c-empty-link" href={link.href}>{link.label}</a>}
+</div>

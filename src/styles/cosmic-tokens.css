@@ -1,0 +1,65 @@
+/*
+ * Shared visual tokens for the cosmic theme.
+ *
+ * Scoped, never on bare :root, so Starlight pages only get them inside
+ * .c-sheet (section landing pages) and article pages get none of them.
+ *   .cosmic-root  the homepage <html> (src/layouts/CosmicLayout.astro)
+ *   .c-sheet      section landing content inside Starlight
+ * Theme comes from <html data-theme> (marlobbz-blog-theme).
+ */
+
+.cosmic-root,
+.c-sheet {
+	color-scheme: dark;
+	--c-bg: #07080d;
+	--c-bg-raise: rgba(255, 255, 255, 0.04);
+	--c-text: #e8eaf0;
+	--c-text-2: #a3a8b8;
+	--c-text-3: #7c8296;
+	--c-line: rgba(255, 255, 255, 0.1);
+	--c-orbit: rgba(200, 210, 255, 0.14);
+	--c-orbit-strong: rgba(200, 210, 255, 0.32);
+	--c-accent: #8fb4ff;
+	--c-focus: #9cc0ff;
+	--c-header-bg: rgba(7, 8, 13, 0.78);
+	--c-star: rgba(255, 255, 255, 0.85);
+	--c-star-dim: rgba(255, 255, 255, 0.4);
+	--c-nebula-1: rgba(84, 110, 255, 0.16);
+	--c-nebula-2: rgba(170, 90, 255, 0.1);
+	--c-nebula-3: rgba(60, 200, 190, 0.07);
+	--c-planet-l1: 72%;
+	--c-planet-l2: 42%;
+	--c-planet-s: 55%;
+	--c-planet-glow: 0.35;
+	--c-avatar-ring: rgba(160, 185, 255, 0.35);
+	--c-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
+		'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--c-header-h: 3.5rem;
+	--c-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light'].cosmic-root,
+:root[data-theme='light'] .c-sheet {
+	color-scheme: light;
+	--c-bg: #f7f6f3;
+	--c-bg-raise: rgba(20, 24, 40, 0.035);
+	--c-text: #16181f;
+	--c-text-2: #4a4f5e;
+	--c-text-3: #5e6474;
+	--c-line: rgba(20, 24, 40, 0.1);
+	--c-orbit: rgba(40, 48, 80, 0.16);
+	--c-orbit-strong: rgba(40, 48, 80, 0.38);
+	--c-accent: #2f5fd0;
+	--c-focus: #2f5fd0;
+	--c-header-bg: rgba(247, 246, 243, 0.82);
+	--c-star: transparent;
+	--c-star-dim: transparent;
+	--c-nebula-1: rgba(120, 150, 230, 0.16);
+	--c-nebula-2: rgba(210, 160, 220, 0.14);
+	--c-nebula-3: rgba(240, 190, 150, 0.14);
+	--c-planet-l1: 80%;
+	--c-planet-l2: 52%;
+	--c-planet-s: 42%;
+	--c-planet-glow: 0;
+	--c-avatar-ring: rgba(47, 95, 208, 0.28);
+}

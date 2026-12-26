@@ -1,0 +1,33 @@
+---
+/**
+ * One article. The title link is the only tab stop; its ::after stretches
+ * over the card so the whole card is clickable.
+ * Missing description or date: that line is not rendered.
+ */
+import type { CardArticle } from './types';
+
+interface Props {
+	article: CardArticle;
+	variant?: 'grid' | 'row' | 'magazine';
+	/** Show the section name in the meta line (mixed-section lists). */
+	showSection?: boolean;
+	hue?: number;
+}
+
+const { article, variant = 'grid', showSection = false, hue = 220 } = Astro.props;
+const hasDate = Boolean(article.publishedAt && article.dateLabel);
+const hasSection = showSection && Boolean(article.sectionTitle);
+---
+
+<article class={`c-card c-article c-article--${variant}`} style={`--hue:${hue}`}>
+	{(hasDate || hasSection) && (
+		<p class="c-meta">
+			{hasSection && <span class="c-meta-section">{article.sectionTitle}</span>}
+			{hasDate && <time datetime={article.publishedAt}>{article.dateLabel}</time>}
+		</p>
+	)}
+	<h3 class="c-card-title">
+		<a class="c-card-link" href={article.href}>{article.title}</a>
+	</h3>
+	{article.description && <p class="c-card-desc">{article.description}</p>}
+</article>

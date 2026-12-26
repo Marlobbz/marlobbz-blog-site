@@ -1,0 +1,123 @@
+---
+/**
+ * Body of a section landing page (notes, notes/technology, essay).
+ * Used inside the section's index.mdx with `template: splash`, so Starlight
+ * keeps the header, search, theme select and the page <h1>.
+ *
+ * Everything is built from content-index.ts at build time: subsections come
+ * from the content directories, articles from the docs collection.
+ * Generated cards are excluded from Pagefind (data-pagefind-ignore) so they
+ * do not duplicate article text in search; the section's own intro stays
+ * searchable.
+ */
+import { loadContentIndex, type IndexArticle } from '../../utils/content-index';
+import { SECTIONS } from '../../data/home';
+import ArticleCard from './ArticleCard.astro';
+import EmptyState from './EmptyState.astro';
+import SectionBlock from './SectionBlock.astro';
+import SubsectionCard from './SubsectionCard.astro';
+import type { CardArticle, CardSection } from './types';
+import { withBase } from '../../utils/url';
+import '../../styles/cosmic-section.css';
+
+interface Props {
+	/** Docs entry id. Defaults to the current Starlight page, so the MDX
+	 *  does not repeat it and a slug change cannot break the build. */
+	section?: string;
+	/** Article layout for this page. */
+	variant?: 'grid' | 'magazine';
+	/** How many dated articles to show under "最近更新" (overview pages only). */
+	recent?: number;
+}
+
+const { variant = 'grid', recent = 4 } = Astro.props;
+const route = Astro.locals.starlightRoute;
+const sectionId = Astro.props.section ?? route.entry.id;
+const isDraft = route.entry.data.draft === true;
+const index = await loadContentIndex();
+const found = index.sectionById.get(sectionId);
+// A draft section is not in the index (dev preview only): show the intro
+// and Starlight's draft notice, skip the generated cards.
+// A published page that is not a section is a real setup error.
+if (!found && !isDraft) {
+	throw new Error(`[SectionLanding] ${sectionId} is not a published section (needs <dir>/index.md[x]).`);
+}
+
+/** Registered sections keep their homepage hue; new folders get a stable one. */
+function hueFor(id: string): number {
+	const known = SECTIONS.find((s) => s.id === id);
+	if (known) return known.hue;
+	let h = 0;
+	for (const ch of id) h = (h * 31 + ch.codePointAt(0)!) % 360;
+	return h;
+}
+
+const toCard = (a: IndexArticle): CardArticle => ({
+	title: a.title,
+	href: a.href,
+	description: a.description,
+	publishedAt: a.publishedAt,
+	dateLabel: a.dateLabel,
+	sectionTitle: a.sectionTitle,
+});
+
+const current = found;
+const hue = current ? hueFor(current.id) : 220;
+const children: CardSection[] = (current?.children ?? []).map((child) => ({
+	title: child.title,
+	href: child.href,
+	description: child.description,
+	count: index.articlesUnder(child.id).length,
+	hue: hueFor(child.id),
+}));
+const direct = (current?.articles ?? []).map(toCard);
+const all = current ? index.articlesUnder(current.id) : [];
+const hasChildren = children.length > 0;
+// Only overview pages (with subsections) get a "recent" block, and only
+// when at least one article has a date.
+const recentList = hasChildren ? all.filter((a) => a.publishedAt).slice(0, recent).map(toCard) : [];
+const total = all.length;
+---
+
+{current && (
+<div class="c-sheet not-content" style={`--hue:${hue}`} data-pagefind-ignore="all">
+	<div class="c-sheet-stats" role="group" aria-label="栏目概况">
+		<span class="c-stat"><strong>{total}</strong> 篇文章</span>
+		{hasChildren && <span class="c-stat"><strong>{children.length}</strong> 个子栏目</span>}
+	</div>
+
+	{hasChildren && (
+		<SectionBlock id="subsections" title="子栏目" subtitle="按方向继续深入。">
+			<ul class="c-grid c-grid--sub" role="list">
+				{children.map((c) => <li><SubsectionCard section={c} /></li>)}
+			</ul>
+		</SectionBlock>
+	)}
+
+	{recentList.length > 0 && (
+		<SectionBlock id="recent" title="最近更新" subtitle="按发布日期，最新在前。">
+			<ul class="c-list" role="list">
+				{recentList.map((a) => <li><ArticleCard article={a} variant="row" showSection hue={hue} /></li>)}
+			</ul>
+		</SectionBlock>
+	)}
+
+	<SectionBlock
+		id="articles"
+		title={hasChildren ? '本栏文章' : '全部文章'}
+		subtitle={direct.length > 0 ? (direct.some((a) => a.publishedAt) ? '有日期的按时间倒序，其余在后。' : undefined) : undefined}
+	>
+		{direct.length > 0 ? (
+			<ul class={`c-grid c-grid--${variant}`} role="list">
+				{direct.map((a) => <li><ArticleCard article={a} variant={variant} hue={hue} /></li>)}
+			</ul>
+		) : (
+			<EmptyState
+				title={hasChildren ? '这里还没有直接收录的文章' : '内容正在整理中'}
+				description={hasChildren ? '可以先从上面的子栏目看起。' : '第一篇文章发布后会出现在这里。'}
+				link={hasChildren ? undefined : { label: '回到首页', href: withBase('/') }}
+			/>
+		)}
+	</SectionBlock>
+</div>
+)}
