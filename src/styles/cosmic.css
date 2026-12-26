@@ -349,6 +349,19 @@ main {
 	box-shadow: 0 0 0 1px var(--c-avatar-ring), 0 10px 30px rgba(30, 40, 80, 0.12);
 }
 
+/* The photo fills the existing circle; size, ring and glow stay the same. */
+.c-avatar {
+	overflow: hidden;
+}
+
+.c-avatar-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
 .c-avatar:hover {
 	transform: scale(1.04);
 }

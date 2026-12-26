@@ -22,7 +22,9 @@ export const SECTIONS: readonly SectionConfig[] = [
 
 export const PROFILE = {
   name: 'Marlobbz',
-  /** Shown when there is no avatar image yet. */
+  /** File in public/, path without the base. Set to '' to fall back to `initial`. */
+  avatar: '/avatar.jpg',
+  /** Shown when there is no avatar image. */
   initial: 'M',
   tagline: '学习、探索、记录。',
   intro: '一名在计算机科学与信息安全方向不断学习的学生。这里是我的知识星系：笔记、技术实验和日常随笔，都围绕着同一个人慢慢生长。',

@@ -12,6 +12,7 @@
 import type { OrbitLayout } from '../../utils/orbit-layout';
 import type { HomeSection } from '../../utils/home-sections';
 import { PROFILE } from '../../data/home';
+import { withBase } from '../../utils/url';
 
 interface Props {
 	layout: OrbitLayout;
@@ -23,6 +24,8 @@ interface Props {
 const { layout, sections, aboutHref } = Astro.props;
 const byId = new Map(sections.map((s) => [s.id, s]));
 const pos = (x: number, y: number) => `--x:${x};--y:${y}`;
+// public/ files are not rewritten by Astro, so the base must be added here.
+const avatarSrc = PROFILE.avatar ? withBase(PROFILE.avatar) : undefined;
 ---
 
 <section class="c-galaxy" aria-labelledby="c-galaxy-title">
@@ -39,8 +42,16 @@ const pos = (x: number, y: number) => `--x:${x};--y:${y}`;
 	<div class="c-core">
 		{aboutHref ? (
 			<a class="c-avatar" href={aboutHref} aria-label={`关于我：${PROFILE.name}`}>
-				<span aria-hidden="true">{PROFILE.initial}</span>
+				{avatarSrc ? (
+					<img class="c-avatar-img" src={avatarSrc} alt="" width="192" height="192" decoding="async" />
+				) : (
+					<span aria-hidden="true">{PROFILE.initial}</span>
+				)}
 			</a>
+		) : avatarSrc ? (
+			<span class="c-avatar">
+				<img class="c-avatar-img" src={avatarSrc} alt={`${PROFILE.name} 的头像`} width="192" height="192" decoding="async" />
+			</span>
 		) : (
 			<span class="c-avatar" aria-hidden="true">{PROFILE.initial}</span>
 		)}
