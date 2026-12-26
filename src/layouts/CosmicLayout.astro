@@ -1,0 +1,62 @@
+---
+/**
+ * Standalone layout for the homepage. Docs pages keep using Starlight.
+ *
+ * Shares with Starlight pages: the theme bootstrap (ThemeProvider, same
+ * storage key), favicon, sitemap link and base-aware URLs. Does not load
+ * Starlight CSS; the page uses its own --c-* tokens (src/styles/cosmic.css).
+ *
+ * <main> has no data-pagefind-body on purpose: docs pages carry it, so
+ * Pagefind indexes them and skips this page.
+ */
+import ThemeProvider from '../components/ThemeProvider.astro';
+import CosmicHeader, { type NavItem } from '../components/cosmic/CosmicHeader.astro';
+import CosmicFooter from '../components/cosmic/CosmicFooter.astro';
+import { withBase } from '../utils/url';
+import '../styles/cosmic.css';
+
+interface Props {
+	title: string;
+	description: string;
+	nav: readonly NavItem[];
+	searchHref?: string;
+}
+
+const { title, description, nav, searchHref } = Astro.props;
+const site = Astro.site ?? new URL('https://marlobbz.github.io');
+const canonical = new URL(Astro.url.pathname, site).href;
+---
+
+<!doctype html>
+<html lang="zh-CN" dir="ltr" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+		<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Marlobbz's Blog" />
+		<meta property="og:locale" content="zh_CN" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta name="twitter:card" content="summary" />
+		<ThemeProvider />
+	</head>
+	<body class="cosmic">
+		<a class="c-skip" href="#main">跳到主要内容</a>
+		<div class="c-sky" aria-hidden="true">
+			<div class="c-stars c-stars-far"></div>
+			<div class="c-stars c-stars-near"></div>
+			<div class="c-nebula"></div>
+		</div>
+		<CosmicHeader nav={nav} searchHref={searchHref} />
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<CosmicFooter />
+	</body>
+</html>

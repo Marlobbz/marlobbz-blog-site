@@ -1,63 +1,43 @@
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { getEntry } from 'astro:content';
+import CosmicLayout from '../layouts/CosmicLayout.astro';
+import Galaxy from '../components/cosmic/Galaxy.astro';
+import { PROFILE, SECTIONS } from '../data/home';
+import { loadHomeSections } from '../utils/home-sections';
+import { layoutOrbit } from '../utils/orbit-layout';
 import { withBase } from '../utils/url';
+
+const sections = await loadHomeSections(SECTIONS);
+const layout = layoutOrbit(
+	sections.map((s) => ({ id: s.id, title: s.title, href: s.href, articles: s.articles })),
+	{ maxSatellites: 4 },
+);
+
+// Header links come from pages that exist, so removing a section page
+// removes its link instead of leaving a 404.
+const about = await getEntry('docs', 'about');
+const aboutHref = about && !about.data.draft ? withBase(PROFILE.aboutHref) : undefined;
+const nav = [
+	...sections.map((s) => ({ label: s.title, href: s.href })),
+	...(aboutHref ? [{ label: '关于', href: aboutHref }] : []),
+];
+// Site search lives on docs pages; link to the first one that exists.
+const searchHref = sections[0]?.href ?? aboutHref;
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: "Marlobbz's Blog",
-    description: 'A personal space for learning, thinking, and recording.',
-    template: 'splash',
-    hero: {
-      tagline: '记录学习，探索技术，分享思考。这里是我的个人知识与生活记录空间。',
-      actions: [
-        { text: '浏览学习笔记', link: withBase('/notes/'), icon: 'right-arrow' },
-        { text: '关于本站', link: withBase('/about/'), icon: 'external', variant: 'minimal' },
-      ],
-    },
-  }}
+<CosmicLayout
+	title="Marlobbz's Blog"
+	description="Marlobbz 的个人博客：学习笔记、技术探索与日常随笔。"
+	nav={nav}
+	searchHref={searchHref}
 >
-  <h2>Welcome</h2>
+	<Galaxy layout={layout} sections={sections} aboutHref={aboutHref} />
 
-  <p>欢迎来到我的个人博客。</p>
-
-  <p>这里主要记录学习过程中的知识整理、技术实践，以及日常生活中的一些思考。</p>
-
-  <p>希望把零散的知识沉淀下来，也记录自己不断探索和成长的过程。</p>
-
-  <h2>内容分类</h2>
-
-  <CardGrid>
-    <LinkCard
-      title="学习笔记"
-      description="记录计算机基础、编程知识和专业课程的学习内容。"
-      href={withBase('/notes/')}
-    />
-    <LinkCard
-      title="技术探索"
-      description="记录开发实践、工具使用、技术研究与实验过程。"
-      href={withBase('/notes/technology/')}
-    />
-    <LinkCard
-      title="随笔记录"
-      description="一些日常思考、生活记录和阶段性总结。"
-      href={withBase('/essay/')}
-    />
-    <LinkCard
-      title="关于我"
-      description="了解本站，以及这个博客背后的作者。"
-      href={withBase('/about/')}
-    />
-  </CardGrid>
-
-  <h2>Recently Updated</h2>
-
-  <p>这里会逐渐收录近期值得记录的内容。</p>
-
-  <p>目前博客还在建设中，新的文章会陆续发布。</p>
-
-  <hr />
-
-  <p><small>Keep learning. Keep exploring. Keep recording.</small></p>
-</StarlightPage>
+	<section class="c-intro" aria-label="简介">
+		<p>{PROFILE.intro}</p>
+		<div class="c-actions">
+			{aboutHref && <a class="c-btn c-btn-primary" href={aboutHref}>关于我</a>}
+			<a class="c-btn" href={PROFILE.github} rel="noopener noreferrer">GitHub</a>
+		</div>
+	</section>
+</CosmicLayout>

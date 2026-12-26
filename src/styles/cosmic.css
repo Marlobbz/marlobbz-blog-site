@@ -1,0 +1,961 @@
+/*
+ * Homepage only (imported by src/layouts/CosmicLayout.astro).
+ * Docs pages use Starlight styles and never load this file.
+ *
+ * Rules: animate only transform and opacity; no blur or backdrop-filter on
+ * large areas; interactive nodes never move; everything still works with
+ * prefers-reduced-motion and without JavaScript.
+ */
+
+/* ---------- Tokens ---------- */
+:root {
+	color-scheme: dark;
+	--c-bg: #07080d;
+	--c-bg-raise: rgba(255, 255, 255, 0.04);
+	--c-text: #e8eaf0;
+	--c-text-2: #a3a8b8;
+	--c-text-3: #7c8296;
+	--c-line: rgba(255, 255, 255, 0.1);
+	--c-orbit: rgba(200, 210, 255, 0.14);
+	--c-orbit-strong: rgba(200, 210, 255, 0.32);
+	--c-accent: #8fb4ff;
+	--c-focus: #9cc0ff;
+	--c-header-bg: rgba(7, 8, 13, 0.78);
+	--c-star: rgba(255, 255, 255, 0.85);
+	--c-star-dim: rgba(255, 255, 255, 0.4);
+	--c-nebula-1: rgba(84, 110, 255, 0.16);
+	--c-nebula-2: rgba(170, 90, 255, 0.1);
+	--c-nebula-3: rgba(60, 200, 190, 0.07);
+	--c-planet-l1: 72%;
+	--c-planet-l2: 42%;
+	--c-planet-s: 55%;
+	--c-planet-glow: 0.35;
+	--c-avatar-ring: rgba(160, 185, 255, 0.35);
+	--c-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
+		'Microsoft YaHei', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--c-header-h: 3.5rem;
+	--c-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+	--c-bg: #f7f6f3;
+	--c-bg-raise: rgba(20, 24, 40, 0.035);
+	--c-text: #16181f;
+	--c-text-2: #4a4f5e;
+	--c-text-3: #5e6474;
+	--c-line: rgba(20, 24, 40, 0.1);
+	--c-orbit: rgba(40, 48, 80, 0.16);
+	--c-orbit-strong: rgba(40, 48, 80, 0.38);
+	--c-accent: #2f5fd0;
+	--c-focus: #2f5fd0;
+	--c-header-bg: rgba(247, 246, 243, 0.82);
+	--c-star: transparent;
+	--c-star-dim: transparent;
+	--c-nebula-1: rgba(120, 150, 230, 0.16);
+	--c-nebula-2: rgba(210, 160, 220, 0.14);
+	--c-nebula-3: rgba(240, 190, 150, 0.14);
+	--c-planet-l1: 80%;
+	--c-planet-l2: 52%;
+	--c-planet-s: 42%;
+	--c-planet-glow: 0;
+	--c-avatar-ring: rgba(47, 95, 208, 0.28);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--c-bg);
+	scroll-padding-top: calc(var(--c-header-h) + 1rem);
+}
+
+body.cosmic {
+	margin: 0;
+	min-height: 100vh;
+	background: var(--c-bg);
+	color: var(--c-text);
+	font-family: var(--c-font);
+	font-size: 16px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+.cosmic a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.cosmic :focus-visible {
+	outline: 2px solid var(--c-focus);
+	outline-offset: 3px;
+	border-radius: 6px;
+}
+
+main:focus {
+	outline: none;
+}
+
+.c-skip {
+	position: absolute;
+	left: 1rem;
+	top: -3rem;
+	z-index: 100;
+	padding: 0.5rem 0.9rem;
+	border-radius: 8px;
+	background: var(--c-text);
+	color: var(--c-bg) !important;
+}
+
+.c-skip:focus {
+	top: 0.75rem;
+}
+
+/* ---------- Sky (decoration) ---------- */
+.c-sky {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.c-stars {
+	position: absolute;
+	inset: -10%;
+	background-repeat: repeat;
+}
+
+.c-stars-far {
+	background-image: radial-gradient(1px 1px at 20px 30px, var(--c-star-dim), transparent 60%),
+		radial-gradient(1px 1px at 120px 80px, var(--c-star-dim), transparent 60%),
+		radial-gradient(1px 1px at 200px 160px, var(--c-star-dim), transparent 60%),
+		radial-gradient(1px 1px at 60px 210px, var(--c-star-dim), transparent 60%),
+		radial-gradient(1px 1px at 250px 40px, var(--c-star-dim), transparent 60%),
+		radial-gradient(1px 1px at 170px 250px, var(--c-star-dim), transparent 60%);
+	background-size: 280px 280px;
+}
+
+.c-stars-near {
+	background-image: radial-gradient(1.5px 1.5px at 40px 90px, var(--c-star), transparent 60%),
+		radial-gradient(1.2px 1.2px at 310px 210px, var(--c-star), transparent 60%),
+		radial-gradient(1.5px 1.5px at 190px 340px, var(--c-star), transparent 60%),
+		radial-gradient(1px 1px at 380px 60px, var(--c-star), transparent 60%);
+	background-size: 420px 420px;
+	opacity: 0.7;
+}
+
+.c-nebula {
+	position: absolute;
+	inset: -20%;
+	background: radial-gradient(40% 35% at 30% 28%, var(--c-nebula-1), transparent 70%),
+		radial-gradient(35% 30% at 74% 38%, var(--c-nebula-2), transparent 70%),
+		radial-gradient(45% 30% at 55% 82%, var(--c-nebula-3), transparent 70%);
+}
+
+/* ---------- Header ---------- */
+.c-header {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	height: var(--c-header-h);
+	background: var(--c-header-bg);
+	border-bottom: 1px solid var(--c-line);
+}
+
+.c-header-inner {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	max-width: 72rem;
+	height: 100%;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.c-brand {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	font-weight: 600;
+	font-size: 1.05rem;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.c-nav {
+	flex: 1;
+}
+
+.c-nav ul {
+	display: flex;
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.c-nav a {
+	font-size: 0.875rem;
+	color: var(--c-text-2);
+	transition: color 0.2s;
+}
+
+.c-nav a:hover {
+	color: var(--c-text);
+}
+
+.c-header-actions {
+	display: flex;
+	gap: 0.25rem;
+	margin-left: auto;
+}
+
+.c-icon-btn {
+	display: inline-grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--c-text-2);
+	cursor: pointer;
+	transition: color 0.2s, background-color 0.2s;
+}
+
+.c-icon-btn:hover {
+	color: var(--c-text);
+	background: var(--c-bg-raise);
+}
+
+.c-icon {
+	width: 1.15rem;
+	height: 1.15rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.c-icon-moon {
+	fill: currentColor;
+	stroke: none;
+}
+
+:root[data-theme='dark'] .c-icon-sun,
+:root:not([data-theme='light']) .c-icon-sun,
+:root[data-theme='light'] .c-icon-moon {
+	display: none;
+}
+
+:root[data-theme='light'] .c-icon-sun {
+	display: block;
+}
+
+/* ---------- Main ---------- */
+main {
+	position: relative;
+	z-index: 1;
+}
+
+/* ---------- Galaxy (wide screens) ---------- */
+.c-galaxy {
+	position: relative;
+	width: min(92vw, 42rem, calc(100vh - var(--c-header-h) - 9rem));
+	min-width: 30rem;
+	aspect-ratio: 1;
+	margin: 2.5rem auto 0;
+}
+
+.c-orbits {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.c-orbit {
+	fill: none;
+	stroke: var(--c-orbit);
+	stroke-width: 0.18;
+	transition: stroke 0.3s;
+}
+
+.c-orbit-local {
+	stroke-dasharray: 0.6 0.9;
+}
+
+.c-orbit-outer {
+	fill: none;
+	stroke: var(--c-orbit);
+	stroke-width: 0.12;
+	stroke-dasharray: 0.3 2.2;
+}
+
+.c-orbits-drift {
+	transform-origin: 50px 50px;
+	transform-box: view-box;
+}
+
+.c-galaxy:has(.c-planet-group:hover, .c-planet-group:focus-within) .c-orbit:not(.c-orbit-local) {
+	stroke: var(--c-orbit-strong);
+}
+
+/* Center: the author */
+.c-core {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 28%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	z-index: 2;
+}
+
+.c-avatar {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: clamp(4.5rem, 13cqw, 6.5rem);
+	width: 6rem;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #2c3550, #10131d 70%);
+	box-shadow: 0 0 0 1px var(--c-avatar-ring), 0 0 0 8px rgba(143, 180, 255, 0.05),
+		0 0 48px rgba(110, 140, 255, calc(var(--c-planet-glow) * 0.9));
+	color: #eef1ff;
+	font-size: 2.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	transition: transform 0.4s var(--c-ease);
+}
+
+:root[data-theme='light'] .c-avatar {
+	background: radial-gradient(circle at 35% 30%, #ffffff, #e6e9f2 75%);
+	color: #1c2233;
+	box-shadow: 0 0 0 1px var(--c-avatar-ring), 0 10px 30px rgba(30, 40, 80, 0.12);
+}
+
+.c-avatar:hover {
+	transform: scale(1.04);
+}
+
+.c-name {
+	margin: 0.9rem 0 0;
+	font-size: 1.35rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.c-tagline {
+	margin: 0.25rem 0 0;
+	font-size: 0.85rem;
+	color: var(--c-text-3);
+	letter-spacing: 0.04em;
+}
+
+/* Planets and satellites share one list. On wide screens the groups are not
+   positioned, so every node is placed relative to .c-galaxy. */
+.c-planets-nav,
+.c-planets,
+.c-planet-group,
+.c-sats,
+.c-sats li {
+	position: static;
+}
+
+.c-planets,
+.c-sats {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.c-planet,
+.c-sat {
+	position: absolute;
+	left: calc(var(--x) * 1%);
+	top: calc(var(--y) * 1%);
+	z-index: 3;
+	transform: translate(-50%, -50%);
+}
+
+.c-planet {
+	display: block;
+	width: 3.25rem;
+	height: 3.25rem;
+	border-radius: 50%;
+}
+
+.c-planet-body {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle at 32% 28%,
+		hsl(var(--hue) var(--c-planet-s) var(--c-planet-l1)),
+		hsl(var(--hue) var(--c-planet-s) var(--c-planet-l2)) 62%,
+		hsl(var(--hue) calc(var(--c-planet-s) - 10%) calc(var(--c-planet-l2) - 18%))
+	);
+	box-shadow: 0 0 28px hsl(var(--hue) 80% 60% / var(--c-planet-glow)), inset -6px -8px 14px rgba(0, 0, 0, 0.28);
+	transition: transform 0.35s var(--c-ease);
+}
+
+:root[data-theme='light'] .c-planet-body {
+	box-shadow: 0 6px 18px hsl(var(--hue) 30% 30% / 0.18), inset -5px -7px 12px rgba(0, 0, 0, 0.1),
+		0 0 0 1px hsl(var(--hue) 25% 40% / 0.25);
+}
+
+.c-planet-label {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	white-space: nowrap;
+	line-height: 1.25;
+	pointer-events: none;
+}
+
+.c-planet-title {
+	font-size: 0.95rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.c-planet-meta {
+	font-size: 0.75rem;
+	color: var(--c-text-3);
+}
+
+.c-label-top > .c-planet-label,
+.c-label-top > .c-sat-label {
+	bottom: calc(100% + 0.6rem);
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: center;
+	text-align: center;
+}
+
+.c-label-bottom > .c-planet-label,
+.c-label-bottom > .c-sat-label {
+	top: calc(100% + 0.6rem);
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: center;
+	text-align: center;
+}
+
+.c-label-right > .c-planet-label,
+.c-label-right > .c-sat-label {
+	left: calc(100% + 0.75rem);
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.c-label-left > .c-planet-label,
+.c-label-left > .c-sat-label {
+	right: calc(100% + 0.75rem);
+	top: 50%;
+	transform: translateY(-50%);
+	align-items: flex-end;
+	text-align: right;
+}
+
+.c-planet:hover .c-planet-body,
+.c-planet:focus-visible .c-planet-body {
+	transform: scale(1.12);
+}
+
+.c-planet:focus-visible {
+	outline-offset: 6px;
+	border-radius: 50%;
+}
+
+/* Dim the other planets' bodies and dots while one is in focus.
+   Text stays at full contrast. */
+.c-galaxy:has(.c-planet-group:hover, .c-planet-group:focus-within)
+	.c-planet-group:not(:hover):not(:focus-within)
+	:is(.c-planet-body, .c-sat-dot) {
+	opacity: 0.4;
+}
+
+.c-planet-body,
+.c-sat-dot {
+	transition: opacity 0.3s, transform 0.35s var(--c-ease);
+}
+
+/* Descriptions are for the mobile list; wide screens show them via
+   aria-describedby only. */
+.c-planet-desc {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Satellites: a small dot with a 44px hit area. */
+.c-sat {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+}
+
+.c-sat-dot {
+	display: grid;
+	place-items: center;
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 50%;
+	background: hsl(var(--hue) 60% 80%);
+	box-shadow: 0 0 10px hsl(var(--hue) 80% 70% / var(--c-planet-glow));
+	font-size: 0;
+	transition: transform 0.25s var(--c-ease);
+}
+
+:root[data-theme='light'] .c-sat-dot {
+	background: hsl(var(--hue) 35% 38%);
+}
+
+.c-sat-more .c-sat-dot {
+	width: auto;
+	height: 1.35rem;
+	padding: 0 0.45rem;
+	border-radius: 999px;
+	background: var(--c-bg-raise);
+	border: 1px solid var(--c-line);
+	box-shadow: none;
+	color: var(--c-text-2);
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+
+.c-sat-label {
+	position: absolute;
+	max-width: 9rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.75rem;
+	color: var(--c-text-2);
+	pointer-events: none;
+}
+
+.c-sat-more .c-sat-label,
+.c-label-hidden .c-sat-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.c-sat:hover .c-sat-dot,
+.c-sat:focus-visible .c-sat-dot {
+	transform: scale(1.5);
+}
+
+.c-sat-more:hover .c-sat-dot,
+.c-sat-more:focus-visible .c-sat-dot {
+	transform: scale(1.08);
+}
+
+.c-label-hidden:hover .c-sat-label,
+.c-label-hidden:focus-visible .c-sat-label {
+	width: auto;
+	height: auto;
+	clip-path: none;
+}
+
+/* ---------- Intro ---------- */
+.c-intro {
+	max-width: 34rem;
+	margin: 1.5rem auto 0;
+	padding: 0 1.25rem;
+	text-align: center;
+}
+
+.c-intro p {
+	margin: 0;
+	color: var(--c-text-2);
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+.c-actions {
+	display: flex;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 1.75rem;
+}
+
+.c-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 1.35rem;
+	border-radius: 999px;
+	border: 1px solid var(--c-line);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.c-btn:hover {
+	background: var(--c-bg-raise);
+	border-color: var(--c-orbit-strong);
+}
+
+.c-btn-primary {
+	background: var(--c-text);
+	border-color: var(--c-text);
+	color: var(--c-bg) !important;
+}
+
+.c-btn-primary:hover {
+	background: var(--c-text);
+	transform: translateY(-1px);
+}
+
+/* ---------- Footer ---------- */
+.c-footer {
+	position: relative;
+	z-index: 1;
+	max-width: 72rem;
+	margin: 5rem auto 0;
+	padding: 2rem 1.25rem 2.5rem;
+	border-top: 1px solid var(--c-line);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	font-size: 0.8125rem;
+	color: var(--c-text-3);
+}
+
+.c-footer-motto {
+	margin: 0;
+	letter-spacing: 0.02em;
+}
+
+.c-footer-links {
+	display: flex;
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.c-footer-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+
+.c-footer-links a:hover {
+	color: var(--c-text);
+}
+
+/* ---------- Motion (decoration and entrance only) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.c-orbits-drift {
+		animation: c-drift 240s linear infinite;
+	}
+
+	.c-nebula {
+		animation: c-nebula 90s ease-in-out infinite alternate;
+	}
+
+	.c-stars-near {
+		animation: c-twinkle 7s ease-in-out infinite alternate;
+	}
+
+	.c-core,
+	.c-planet-group,
+	.c-orbits {
+		animation: c-in 0.9s var(--c-ease) both;
+	}
+
+	.c-core {
+		animation-name: c-in-core;
+	}
+
+	/* Opacity only: a transform here would make each group the containing
+	   block of its absolutely positioned planet and collapse the layout. */
+	.c-planet-group {
+		animation-name: c-in-fade;
+		animation-delay: calc(0.15s + var(--i, 0) * 0.08s);
+	}
+
+	.c-orbits {
+		animation-name: c-in-fade;
+		animation-duration: 1.4s;
+	}
+}
+
+@keyframes c-drift {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes c-nebula {
+	to {
+		transform: translate3d(2%, -1.5%, 0) scale(1.04);
+	}
+}
+
+@keyframes c-twinkle {
+	from {
+		opacity: 0.45;
+	}
+	to {
+		opacity: 0.85;
+	}
+}
+
+@keyframes c-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes c-in-core {
+	from {
+		opacity: 0;
+		transform: translate(-50%, -50%) scale(0.94);
+	}
+}
+
+@keyframes c-in-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cosmic *,
+	.cosmic *::before,
+	.cosmic *::after {
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ---------- Narrow screens: the galaxy becomes a list ---------- */
+@media (max-width: 640px) {
+	.c-nav {
+		display: none;
+	}
+
+	.c-header-inner {
+		gap: 0.5rem;
+		padding: 0 0.5rem 0 1rem;
+	}
+
+	.c-galaxy {
+		width: auto;
+		min-width: 0;
+		aspect-ratio: auto;
+		margin: 2rem 1rem 0;
+	}
+
+	.c-orbits {
+		display: none;
+	}
+
+	.c-core {
+		position: relative;
+		left: auto;
+		top: auto;
+		width: auto;
+		transform: none;
+		padding: 1rem 0 2rem;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.c-core {
+			animation-name: c-in;
+		}
+	}
+
+	.c-avatar {
+		width: 5.5rem;
+	}
+
+	.c-planets {
+		position: relative;
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.c-planet-group {
+		position: relative;
+		padding: 1rem 1rem 1rem 4.25rem;
+		border: 1px solid var(--c-line);
+		border-radius: 18px;
+		background: var(--c-bg-raise);
+	}
+
+	.c-planet {
+		position: static;
+		display: flex;
+		align-items: center;
+		width: auto;
+		height: auto;
+		min-height: 2.75rem;
+		transform: none;
+	}
+
+	/* Make the whole card the planet's hit area. */
+	.c-planet::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 18px;
+	}
+
+	/* Ring the whole card when :has() is supported; otherwise keep the
+	   link's own focus ring. */
+	@supports selector(:has(*)) {
+		.c-planet:focus-visible {
+			outline: none;
+		}
+
+		.c-planet-group:has(.c-planet:focus-visible) {
+			outline: 2px solid var(--c-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.c-planet-body {
+		inset: auto;
+		left: 1rem;
+		top: 1.05rem;
+		width: 2.4rem;
+		height: 2.4rem;
+	}
+
+	.c-planet-label,
+	.c-label-top > .c-planet-label,
+	.c-label-bottom > .c-planet-label,
+	.c-label-left > .c-planet-label,
+	.c-label-right > .c-planet-label {
+		position: static;
+		transform: none;
+		flex-direction: row;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.75rem;
+		width: 100%;
+		text-align: left;
+	}
+
+	.c-planet-title {
+		font-size: 1.0625rem;
+	}
+
+	.c-planet:hover .c-planet-body,
+	.c-planet:focus-visible .c-planet-body {
+		transform: none;
+	}
+
+	.c-planet-desc {
+		position: static;
+		width: auto;
+		height: auto;
+		margin: 0.2rem 0 0;
+		overflow: visible;
+		clip: auto;
+		clip-path: none;
+		white-space: normal;
+		font-size: 0.875rem;
+		color: var(--c-text-2);
+	}
+
+	.c-galaxy:has(.c-planet-group:hover, .c-planet-group:focus-within)
+		.c-planet-group:not(:hover):not(:focus-within)
+		:is(.c-planet-body, .c-sat-dot) {
+		opacity: 1;
+	}
+
+	.c-sats {
+		position: relative;
+		z-index: 2;
+		margin-top: 0.5rem;
+		border-top: 1px solid var(--c-line);
+	}
+
+	.c-sat {
+		position: static;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: auto;
+		height: auto;
+		min-height: 2.75rem;
+		transform: none;
+	}
+
+	.c-sat-label,
+	.c-label-top > .c-sat-label,
+	.c-label-bottom > .c-sat-label,
+	.c-label-left > .c-sat-label,
+	.c-label-right > .c-sat-label,
+	.c-label-hidden .c-sat-label {
+		position: static;
+		transform: none;
+		width: auto;
+		height: auto;
+		max-width: none;
+		clip-path: none;
+		text-align: left;
+		font-size: 0.9375rem;
+		color: var(--c-text);
+	}
+
+	.c-sat-more .c-sat-label {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+		color: var(--c-text-2);
+	}
+
+	.c-sat:hover .c-sat-dot,
+	.c-sat:focus-visible .c-sat-dot {
+		transform: none;
+	}
+
+	.c-intro {
+		margin-top: 2.25rem;
+		text-align: left;
+	}
+
+	.c-actions {
+		justify-content: flex-start;
+	}
+
+	.c-footer {
+		margin-top: 3.5rem;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

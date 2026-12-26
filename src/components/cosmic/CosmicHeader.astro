@@ -1,0 +1,43 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { withBase } from '../../utils/url';
+
+export interface NavItem {
+	label: string;
+	/** Already base-prefixed. */
+	href: string;
+}
+
+interface Props {
+	/** Built from pages that exist, so a removed section never leaves a dead link. */
+	nav: readonly NavItem[];
+	/** A docs page that has the site search; omitted when there is none. */
+	searchHref?: string;
+}
+
+const { nav, searchHref } = Astro.props;
+---
+
+<header class="c-header">
+	<div class="c-header-inner">
+		<a class="c-brand" href={withBase('/')} aria-current="page">Marlobbz's Blog</a>
+		<nav class="c-nav" aria-label="主导航">
+			<ul role="list">
+				{nav.map((item) => (
+					<li><a href={item.href}>{item.label}</a></li>
+				))}
+			</ul>
+		</nav>
+		<div class="c-header-actions">
+			{searchHref && (
+				<a class="c-icon-btn" href={searchHref} aria-label="搜索文章（在文档页使用站内搜索）" title="搜索文章">
+					<svg class="c-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<circle cx="11" cy="11" r="6.5" />
+						<path d="m20 20-4.2-4.2" />
+					</svg>
+				</a>
+			)}
+			<ThemeToggle />
+		</div>
+	</div>
+</header>

@@ -1,0 +1,12 @@
+---
+import { withBase } from '../../utils/url';
+import { PROFILE } from '../../data/home';
+---
+
+<footer class="c-footer">
+	<p class="c-footer-motto">Keep learning. Keep exploring. Keep recording.</p>
+	<ul class="c-footer-links">
+		<li><a href={withBase('/welcome/')}>本站说明</a></li>
+		<li><a href={PROFILE.github} rel="noopener noreferrer">GitHub</a></li>
+	</ul>
+</footer>

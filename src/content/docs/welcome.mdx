@@ -1,47 +1,23 @@
 ---
-title: Marlobbz's Blog
-description: A personal space for learning, thinking, and recording.
-template: splash
+title: 本站说明
+description: 关于本站的内容分类、阅读方式和技术栈的简短说明。
 pagefind: false
-hero:
-  tagline: 记录学习，探索技术，分享思考。这里是我的个人知识与生活记录空间。
-  actions:
-    # frontmatter 的 link 是纯字符串，Starlight 不会自动加 base；按已确认的 base=/marlobbz-blog-site 写明
-    - text: 浏览学习笔记
-      link: /marlobbz-blog-site/notes/
-      icon: right-arrow
-    - text: 关于本站
-      link: /marlobbz-blog-site/about/
-      icon: external
-      variant: minimal
 ---
 
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { withBase } from '../../utils/url';
 
-## Welcome
+## 本站写什么
 
-欢迎来到我的个人博客。
+- **学习笔记**：课程概念梳理、例题整理与复习提纲。
+- **技术探索**：开发环境配置、工具选型和实验过程留下的实践笔记。
+- **随笔记录**：生活观察、阶段回顾和还没有形成体系的想法。
 
-这里主要记录学习过程中的知识整理、技术实践，以及日常生活中的一些思考。
+## 怎么阅读
 
-希望把零散的知识沉淀下来，也记录自己不断探索和成长的过程。
+可以先回到首页，从星系里按栏目和文章浏览；也可以直接通过侧栏的分类，或者用站内搜索查找具体内容。
 
-## 内容分类
+## 本站的技术栈
 
-<CardGrid>
-  <LinkCard title="学习笔记" description="记录计算机基础、编程知识和专业课程的学习内容。" href={withBase('/notes/')} />
-  <LinkCard title="技术探索" description="记录开发实践、工具使用、技术研究与实验过程。" href={withBase('/notes/technology/')} />
-  <LinkCard title="随笔记录" description="一些日常思考、生活记录和阶段性总结。" href={withBase('/essay/')} />
-  <LinkCard title="关于我" description="了解本站，以及这个博客背后的作者。" href={withBase('/about/')} />
-</CardGrid>
+本站使用 Astro 和 Starlight 构建，生成纯静态页面，部署在 GitHub Pages 上。
 
-## Recently Updated
-
-这里会逐渐收录近期值得记录的内容。
-
-目前博客还在建设中，新的文章会陆续发布。
-
----
-
-<small>Keep learning. Keep exploring. Keep recording.</small>
+<p><a href={withBase('/')}>返回首页</a></p>

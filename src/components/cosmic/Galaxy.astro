@@ -1,0 +1,94 @@
+---
+/**
+ * The homepage galaxy: the author at the center, sections as planets,
+ * articles as satellites.
+ *
+ * One DOM for every screen size. On wide screens, nodes are placed on a
+ * square canvas using coordinates computed at build time (orbit-layout.ts).
+ * At 640px and below the same list is shown as a vertical "galaxy list".
+ * Nothing here needs client-side JavaScript. Interactive nodes never move;
+ * only the decorative layers drift.
+ */
+import type { OrbitLayout } from '../../utils/orbit-layout';
+import type { HomeSection } from '../../utils/home-sections';
+import { PROFILE } from '../../data/home';
+
+interface Props {
+	layout: OrbitLayout;
+	sections: readonly HomeSection[];
+	/** Base-prefixed link to the about page; omitted when it does not exist. */
+	aboutHref?: string;
+}
+
+const { layout, sections, aboutHref } = Astro.props;
+const byId = new Map(sections.map((s) => [s.id, s]));
+const pos = (x: number, y: number) => `--x:${x};--y:${y}`;
+---
+
+<section class="c-galaxy" aria-labelledby="c-galaxy-title">
+	<svg class="c-orbits" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+		<g class="c-orbits-drift">
+			<circle class="c-orbit-outer" cx="50" cy="50" r="47" />
+		</g>
+		{layout.orbitRadiiPct.map((r) => <circle class="c-orbit" cx="50" cy="50" r={r} />)}
+		{layout.planets.filter((p) => p.localOrbitPct > 0).map((p) => (
+			<circle class="c-orbit c-orbit-local" cx={p.xPct} cy={p.yPct} r={p.localOrbitPct} />
+		))}
+	</svg>
+
+	<div class="c-core">
+		{aboutHref ? (
+			<a class="c-avatar" href={aboutHref} aria-label={`关于我：${PROFILE.name}`}>
+				<span aria-hidden="true">{PROFILE.initial}</span>
+			</a>
+		) : (
+			<span class="c-avatar" aria-hidden="true">{PROFILE.initial}</span>
+		)}
+		<h1 id="c-galaxy-title" class="c-name">{PROFILE.name}</h1>
+		<p class="c-tagline">{PROFILE.tagline}</p>
+	</div>
+
+	<nav class="c-planets-nav" aria-label="内容栏目">
+		<ol class="c-planets" role="list">
+			{layout.planets.map((planet, i) => {
+				const section = byId.get(planet.id);
+				const count = section?.articles.length ?? 0;
+				const descId = `c-desc-${i}`;
+				return (
+					<li class="c-planet-group" style={`--hue:${section?.hue ?? 220};--i:${i}`}>
+						<a
+							class={`c-planet c-label-${planet.labelPos}`}
+							href={planet.href}
+							style={pos(planet.xPct, planet.yPct)}
+							aria-describedby={section?.description ? descId : undefined}
+						>
+							<span class="c-planet-body" aria-hidden="true"></span>
+							<span class="c-planet-label">
+								<span class="c-planet-title">{planet.title}</span>
+								<span class="c-planet-meta">{count > 0 ? `${count} 篇` : '即将更新'}</span>
+							</span>
+						</a>
+						{section?.description && <p class="c-planet-desc" id={descId}>{section.description}</p>}
+						{planet.satellites.length > 0 && (
+							<ul class="c-sats" role="list" aria-label={`${planet.title}的文章`}>
+								{planet.satellites.map((sat) => (
+									<li>
+										<a
+											class={`c-sat c-sat-${sat.kind} c-label-${sat.labelPos}${sat.labelHidden ? ' c-label-hidden' : ''}`}
+											href={sat.href}
+											style={pos(sat.xPct, sat.yPct)}
+											aria-label={sat.kind === 'more' ? `${sat.title} 查看全部：${planet.title}共 ${count} 篇` : undefined}
+										>
+											<span class="c-sat-dot" aria-hidden="true">{sat.kind === 'more' ? sat.title : ''}</span>
+											<span class="c-sat-label">{sat.kind === 'more' ? '查看全部' : sat.title}</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</li>
+				);
+			})}
+		</ol>
+	</nav>
+</section>

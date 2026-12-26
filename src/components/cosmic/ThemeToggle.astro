@@ -1,0 +1,64 @@
+---
+/**
+ * Homepage theme button. Same rules as src/components/ThemeSelect.astro
+ * (used on docs pages): key marlobbz-blog-theme, values dark | light,
+ * anything else means dark. Keep the two in sync.
+ */
+---
+
+<button class="c-icon-btn c-theme-toggle" type="button" data-theme-toggle aria-label="切换到浅色主题">
+	<svg class="c-icon c-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+	</svg>
+	<svg class="c-icon c-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<circle cx="12" cy="12" r="4" />
+		<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+	</svg>
+</button>
+
+<script>
+	type Theme = 'dark' | 'light';
+	const storageKey = 'marlobbz-blog-theme';
+	const parseTheme = (value: unknown): Theme => (value === 'light' ? 'light' : 'dark');
+
+	function loadTheme(): Theme {
+		try {
+			return parseTheme(localStorage.getItem(storageKey));
+		} catch {
+			return 'dark';
+		}
+	}
+
+	function applyTheme(theme: Theme): void {
+		document.documentElement.dataset.theme = theme;
+		const label = theme === 'dark' ? '切换到浅色主题' : '切换到深色主题';
+		document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+			button.setAttribute('aria-label', label);
+			button.title = label;
+		});
+	}
+
+	applyTheme(loadTheme());
+
+	document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+		button.addEventListener('click', () => {
+			// Derive from the page, not storage: storage may be unavailable.
+			const current = parseTheme(document.documentElement.dataset.theme);
+			const next: Theme = current === 'dark' ? 'light' : 'dark';
+			try {
+				localStorage.setItem(storageKey, next);
+			} catch {
+				// Storage unavailable: the choice lasts for this page only.
+			}
+			applyTheme(next);
+		});
+	});
+
+	window.addEventListener('storage', (event) => {
+		if (event.key === storageKey || event.key === null) applyTheme(parseTheme(event.newValue));
+	});
+
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) applyTheme(loadTheme());
+	});
+</script>
