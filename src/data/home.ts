@@ -26,8 +26,15 @@ export const PROFILE = {
   avatar: '/avatar.jpg',
   /** Shown when there is no avatar image. */
   initial: 'M',
-  tagline: '学习、探索、记录。',
-  intro: '一名在计算机科学与信息安全方向不断学习的学生。这里是我的知识星系：笔记、技术实验和日常随笔，都围绕着同一个人慢慢生长。',
+  /** Short identity line under the name in the galaxy center. Keep it to one line. */
+  identity: 'CUMT · 信息安全',
+  /** One-line introduction, shown as the lead of the intro section. */
+  tagline: '保持好奇，去尝试，也认真记录。',
+  /** Intro paragraphs below the galaxy. */
+  intro: [
+    '在 CUMT 学习信息安全，始终对许多新鲜事物充满好奇。想尝试不同的方向，也在不断探索和经历中积累自己的感悟。',
+    '这里记录学习、技术、生活与思考。希望多年以后再次翻开这些文字，还能看见那个不断尝试、不断成长的自己，留下一段属于大学的印记。',
+  ],
   aboutHref: '/about/',
   github: 'https://github.com/Marlobbz',
 } as const;

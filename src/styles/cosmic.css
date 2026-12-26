@@ -609,6 +609,21 @@ main {
 	color: var(--c-text-2);
 	font-size: 1.0625rem;
 	line-height: 1.75;
+	/* Centered text: even line lengths, no short last line. */
+	text-wrap: balance;
+}
+
+.c-intro p + p {
+	margin-top: 0.9rem;
+}
+
+.c-intro .c-lead {
+	margin-bottom: 1.1rem;
+	color: var(--c-text);
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	line-height: 1.5;
 }
 
 .c-actions {
@@ -960,6 +975,11 @@ main {
 	.c-intro {
 		margin-top: 2.25rem;
 		text-align: left;
+	}
+
+	/* Left-aligned on phones: fill lines, only avoid a lone last character. */
+	.c-intro p {
+		text-wrap: pretty;
 	}
 
 	.c-actions {

@@ -34,7 +34,8 @@ const searchHref = sections[0]?.href ?? aboutHref;
 	<Galaxy layout={layout} sections={sections} aboutHref={aboutHref} />
 
 	<section class="c-intro" aria-label="简介">
-		<p>{PROFILE.intro}</p>
+		<p class="c-lead">{PROFILE.tagline}</p>
+		{PROFILE.intro.map((paragraph) => <p>{paragraph}</p>)}
 		<div class="c-actions">
 			{aboutHref && <a class="c-btn c-btn-primary" href={aboutHref}>关于我</a>}
 			<a class="c-btn" href={PROFILE.github} rel="noopener noreferrer">GitHub</a>
